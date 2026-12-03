@@ -13,9 +13,6 @@ class Vehicles extends Pivot
         'year',
         'vin',
         'license_plate',
-        'serviceType',
-        'serviceCost',
-        'serviceDate',
         'vehicleType'
     ];
 }

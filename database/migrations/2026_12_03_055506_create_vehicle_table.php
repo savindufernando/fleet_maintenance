@@ -18,9 +18,6 @@ return new class extends Migration
             $table->string('year');
             $table->string('vin')->unique();
             $table->string('license_plate')->unique();
-            $table->string('serviceType');
-            $table->decimal('serviceCost', 8, 2);
-            $table->date('serviceDate');
             $table->string('vehicleType');
             $table->timestamps();
         });

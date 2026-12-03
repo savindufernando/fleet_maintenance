@@ -2,20 +2,35 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use models\MaintenanceRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class ServiceParts extends Pivot
+class ServiceParts extends Model
 {
-    //
+    use HasFactory;
+
+    protected $table = 'service_parts';
+
     protected $fillable = [
-        'maintenance_record_id',
-        'partName',
-        'partCost',
+        'part_name',
+        'part_cost',
     ];
-    public function maintenanceRecord()
+
+    protected function casts(): array
     {
-        return $this->belongsTo(MaintenanceRecord::class, 'maintenance_record_id');
+        return [
+            'part_cost' => 'decimal:2',
+        ];
+    }
+
+    public function maintenanceRecords(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            MaintenanceRecords::class,
+            'maintenance_record_service_part',
+            'service_part_id',
+            'maintenance_record_id',
+        )->withPivot(['quantity', 'total_cost'])->withTimestamps();
     }
 }

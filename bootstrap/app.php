@@ -11,12 +11,22 @@ use Illuminate\Http\Request;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            if ($request->is('admin/*')) {
+                return route('admin.login');
+            }
+
+            if ($request->is('technician/*', 'records*', 'vehicles*', 'service-parts*')) {
+                return route('technician.login');
+            }
+
+            return route('login');
+        });
 
         $middleware->web(append: [
             HandleAppearance::class,
@@ -26,6 +36,10 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request) => $request->is(
+                'records*',
+                'vehicles*',
+                'service-parts*',
+            ) || $request->expectsJson(),
         );
     })->create();
